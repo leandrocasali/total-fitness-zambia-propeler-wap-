@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Total Fitness - MTN Zambia</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================
+       RESET Y ESTILOS BASE
+       ========================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #161618;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    .landing-container {
+      width: 100%;
+      max-width: 500px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #161618;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* ==========================================
+       HEADER / LOGO
+       ========================================== */
+    .header {
+      position: absolute;
+      top: 24px;
+      left: 0;
+      width: 100%;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================
+       CARRUSEL DE IMÁGENES
+       ========================================== */
+    .carousel-container {
+      position: relative;
+      width: 100%;
+      height: 58vh;
+      min-height: 380px;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      text-align: center;
+      padding-bottom: 20px;
+    }
+
+    .slide.active {
+      opacity: 1;
+    }
+
+    .slide img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    .slide::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        to bottom, 
+        rgba(0, 0, 0, 0.45) 0%, 
+        transparent 35%, 
+        rgba(22, 22, 24, 0.85) 85%,
+        #161618 100%
+      );
+      z-index: 2;
+    }
+
+    .slide-content {
+      position: relative;
+      z-index: 3;
+      padding: 0 20px;
+    }
+
+    .script-title {
+      font-family: 'Oswald', cursive;
+      font-size: 3.2rem;
+      color: #ffcc00;
+      line-height: 1;
+      text-transform: uppercase;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .subtitle {
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: #ffffff;
+      margin-top: 4px;
+      letter-spacing: 0.2px;
+    }
+
+    /* ==========================================
+       FORMULARIO Y SECCIÓN INFERIOR
+       ========================================== */
+    .content-section {
+      padding: 10px 24px 30px 24px;
+      background-color: #161618;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 4;
+      flex-grow: 1;
+      justify-content: flex-end;
+    }
+
+    .label-text {
+      font-size: 0.85rem;
+      color: #a0a0a8;
+      margin-bottom: -10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    /* ==========================================
+       NUEVOS DESPLEGABLES PERSONALIZADOS
+       ========================================== */
+    .custom-dropdown {
+      position: relative;
+      width: 100%;
+      user-select: none;
+    }
+
+    /* Botón visible del desplegable */
+    .dropdown-selected {
+      width: 100%;
+      padding: 14px 20px;
+      background-color: #232326;
+      border: 1px solid #333338;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.2s ease;
+    }
+
+    .dropdown-selected-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dropdown-selected::after {
+      content: '▾';
+      color: #ffcc00;
+      font-size: 1.2rem;
+      transition: transform 0.3s ease;
+    }
+
+    /* Rotar la flecha cuando está abierto */
+    .custom-dropdown.open .dropdown-selected::after {
+      transform: rotate(180deg);
+    }
+
+    /* Lista desplegable (se desplaza hacia abajo) */
+    .dropdown-options {
+      position: absolute;
+      top: calc(100% + 6px); /* Garantiza el despliegue hacia abajo */
+      left: 0;
+      width: 100%;
+      background-color: #232326;
+      border: 1px solid #333338;
+      border-radius: 12px;
+      z-index: 100;
+      overflow: hidden;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .custom-dropdown.open .dropdown-options {
+      display: block;
+    }
+
+    .dropdown-option {
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #ffffff;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dropdown-option:hover {
+      background-color: #333338;
+    }
+
+    .dropdown-option.selected {
+      background-color: #2a2a2e;
+      color: #ffcc00;
+      font-weight: 600;
+    }
+
+    /* Iconos dentro de las opciones */
+    .option-icon {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      border-radius: 3px;
+    }
+
+    /* ==========================================
+       OTROS COMPONENTES
+       ========================================== */
+    .phone-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: transparent;
+      border: none;
+      padding: 8px 0;
+      height: auto;
+    }
+
+    .country-code {
+      color: #ffcc00;
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin-right: 8px;
+      user-select: none;
+    }
+
+    .phone-number-text {
+      color: #ffffff;
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffcc00 0%, #9e7f01 100%);
+      border: none;
+      border-radius: 12px;
+      color: #0d0d0e;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px #927501;
+      transition: transform 0.2s, filter 0.2s;
+    }
+
+    .btn-submit:active {
+      transform: scale(0.98);
+      filter: brightness(0.9);
+    }
+
+    .disclaimer {
+      font-size: 0.7rem;
+      color: #909099;
+      text-align: center;
+      line-height: 1.45;
+      padding: 0 5px;
+    }
+    
+    .disclaimer a {
+      color: #909099;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="landing-container">
+    
+    <!-- HEADER CON LOGO -->
+    <header class="header">
+      <img src="https://s3-sa-east-1.amazonaws.com/assets.pe.entel.mujeres.fit/wp-content/uploads/2026/08/tf-logo-landing-horizontal.png" alt="logo-total-fitness">
+    </header>
+
+    <!-- CARRUSEL DE IMÁGENES -->
+    <div class="carousel-container">
+      
+      <div class="slide active">
+        <img src="https://s3-sa-east-1.amazonaws.com/assets.pe.entel.mujeres.fit/wp-content/uploads/2026/08/bg-landing2.jpg" alt="Train at home">
+        <div class="slide-content">
+          <div class="script-title">Train at home</div>
+          <p class="subtitle">and get your dream body.</p>
+        </div>
+      </div>
+
+      <div class="slide">
+        <img src="https://s3-sa-east-1.amazonaws.com/assets.pe.entel.mujeres.fit/wp-content/uploads/2026/08/bg-landing3.jpg" alt="Exclusive Trainers">
+        <div class="slide-content">
+          <div class="script-title">Meet the exclusive trainers</div>
+          <p class="subtitle">who will help you achieve your goals.</p>
+        </div>
+      </div>
+
+      <div class="slide">
+        <img src="https://s3-sa-east-1.amazonaws.com/assets.pe.entel.mujeres.fit/wp-content/uploads/2026/08/bg-landing1.jpg" alt="Nutrition">
+        <div class="slide-content">
+          <div class="script-title">Discover the right nutrition</div>
+          <p class="subtitle">for your routine and your health.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FORMULARIO E INFORMACIÓN -->
+    <section class="content-section">
+      
+      <!-- SELECTOR 1: PLAN DE SUSCRIPCIÓN -->
+      <span class="label-text">Subscription Plan</span>
+      <div class="custom-dropdown" id="dropdown-plan">
+        <div class="dropdown-selected">
+          <div class="dropdown-selected-content">
+            <img src="https://cdn-icons-png.flaticon.com/512/2693/2693507.png" class="option-icon" alt="Diary">
+            <span>Diary</span>
+          </div>
+        </div>
+        <div class="dropdown-options">
+          <div class="dropdown-option selected" data-value="diary">
+            <img src="https://cdn-icons-png.flaticon.com/512/2693/2693507.png" class="option-icon" alt="Diary">
+            <span>Diary</span>
+          </div>
+          <div class="dropdown-option" data-value="weekly">
+            <img src="https://cdn-icons-png.flaticon.com/512/2693/2693507.png" class="option-icon" alt="Weekly">
+            <span>Weekly</span>
+          </div>
+          <div class="dropdown-option" data-value="monthly">
+            <img src="https://cdn-icons-png.flaticon.com/512/2693/2693507.png" class="option-icon" alt="Monthly">
+            <span>Monthly</span>
+          </div>
+        </div>
+        <!-- Input oculto para capturar el valor del plan seleccionado -->
+        <input type="hidden" id="plan-select" value="diary">
+      </div>
+
+      <!-- SELECTOR 2: MÉTODO DE PAGO -->
+      <span class="label-text">Payment Method</span>
+      <div class="custom-dropdown" id="dropdown-payment">
+        <div class="dropdown-selected">
+          <div class="dropdown-selected-content">
+            <img src="https://cdn-icons-png.flaticon.com/512/10149/10149458.png" class="option-icon" alt="MTN Momo">
+            <span>MTN Momo</span>
+          </div>
+        </div>
+        <div class="dropdown-options">
+          <div class="dropdown-option selected" data-value="Momo">
+            <img src="https://cdn-icons-png.flaticon.com/512/10149/10149458.png" class="option-icon" alt="MTN Momo">
+            <span>MTN Momo</span>
+          </div>
+          <div class="dropdown-option" data-value="semanal">
+            <img src="https://cdn-icons-png.flaticon.com/512/3659/3659738.png" class="option-icon" alt="Airtime">
+            <span>Airtime</span>
+          </div>
+        </div>
+        <!-- Input oculto para capturar el valor del método de pago seleccionado -->
+        <input type="hidden" id="payment-select" value="Momo">
+      </div>
+
+      <!-- Muestra del Número Detectado -->
+      <div class="phone-display">
+        <span class="country-code">+260</span>
+        <span class="phone-number-text">96 123 45 67</span>
+      </div>
+
+      <!-- Botón Call To Action -->
+      <button class="btn-submit" onclick="handleSubmit()">ADERIR AO SERVIÇO</button>
+
+      <!-- Texto Legal -->
+      <p class="disclaimer">
+        Price: K3 / day <br>
+        By clicking "Subscribe Now", you agree to the <a href="https://zm.mtn.total-fitness.club/terms/">Terms & Conditions</a>. <br> 
+        Subscription service for MTN Zambia. Standard network charges may apply.
+      </p>
+
+    </section>
+
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    // LÓGICA DEL CARRUSEL
+    const slides = document.querySelectorAll('.slide');
+    let currentSlide = 0;
+    const slideInterval = 3500;
+
+    function nextSlide() {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (currentSlide + 1) % slides.length;
+      slides[currentSlide].classList.add('active');
+    }
+
+    setInterval(nextSlide, slideInterval);
+
+    // LÓGICA DE LOS DESPLEGABLES PERSONALIZADOS
+    document.querySelectorAll('.custom-dropdown').forEach(dropdown => {
+      const selected = dropdown.querySelector('.dropdown-selected');
+      const options = dropdown.querySelectorAll('.dropdown-option');
+      const hiddenInput = dropdown.querySelector('input[type="hidden"]');
+
+      // Abrir/Cerrar el menú
+      selected.addEventListener('click', (e) => {
+        e.stopPropagation();
+        
+        // Cerrar los demás desplegables antes de abrir el actual
+        document.querySelectorAll('.custom-dropdown').forEach(d => {
+          if (d !== dropdown) d.classList.remove('open');
+        });
+
+        dropdown.classList.toggle('open');
+      });
+
+      // Seleccionar una opción
+      options.forEach(option => {
+        option.addEventListener('click', () => {
+          const val = option.getAttribute('data-value');
+          const iconSrc = option.querySelector('.option-icon').src;
+          const text = option.querySelector('span').innerText;
+
+          // Actualizar la vista visible
+          selected.querySelector('.option-icon').src = iconSrc;
+          selected.querySelector('span').innerText = text;
+
+          // Actualizar el valor en el input oculto
+          hiddenInput.value = val;
+
+          // Actualizar la clase de opción activa
+          options.forEach(opt => opt.classList.remove('selected'));
+          option.classList.add('selected');
+
+          // Cerrar desplegable
+          dropdown.classList.remove('open');
+        });
+      });
+    });
+
+    // Cerrar desplegables si se hace clic fuera de ellos
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.custom-dropdown').forEach(d => d.classList.remove('open'));
+    });
+
+    // MANEJO DE ENVÍO DE FORMULARIO
+    function handleSubmit() {
+      const plan = document.getElementById('plan-select').value;
+      const payment = document.getElementById('payment-select').value;
+      const phoneNumber = document.querySelector('.phone-number-text').innerText;
+
+      alert(`Sucesso! Inscrição no plano ${plan.toUpperCase()} (${payment.toUpperCase()}) realizada para o número: +258 ${phoneNumber}`);
+    }
+  </script>
+</body>
+</html>
